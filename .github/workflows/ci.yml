@@ -1,0 +1,36 @@
+name: Validacion de Compilacion
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  comprobaciones:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Descarga el código en el contenedor de GitHub
+      - name: Checkout de codigo
+        uses: actions/checkout@v4
+
+      # Configura el motor Buildx (Obligatorio para Build y Bake)
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Comprobación 1: docker/build-push-action
+      - name: Ejecutar docker/build
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false # Solo valida, no sube a internet
+
+      # Comprobación 2: docker/bake-action
+      - name: Ejecutar docker/bake
+        uses: docker/bake-action@v4
+        with:
+          files: ./docker-bake.hcl
+          targets: default
+          push: false # Solo valida la configuración multi-target
